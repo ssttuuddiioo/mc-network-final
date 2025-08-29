@@ -1,9 +1,8 @@
 import { useMemo, useRef } from "react";
 import { transform } from "framer-motion";
-import { device, icon } from "./settings";
 
 // Transform the provided x, y and scale motion values based on changes
-// in the provided planeX and planeY motion values
+// in the provided planeX and planeY motion values with 45+ scaling layers
 export function useIconTransform({
   x,
   y,
@@ -11,66 +10,100 @@ export function useIconTransform({
   planeX,
   planeY,
   xOffset,
-  yOffset
+  yOffset,
+  dimensions
 }) {
-  // Keep track of our calculated x and y scales - we'll
-  // set scale to the smallest of the two
+  // Keep track of our calculated x and y scales
   const xScale = useRef(1);
   const yScale = useRef(1);
 
-  // We can useMemo as it'll work before any visual changes. With the underlying
-  // production-ready code this will make the icon transformation work even in SSR
+  // Create responsive screen ranges based on current dimensions
+  const { device } = dimensions;
+  
+  // Create multiple concentric zones for 45+ layers of scaling
+  // Account for FilterBar offset from CSS (.device has top: 60px/80px)
+  const filterBarOffset = window.innerWidth <= 768 ? 80 : 60; // Mobile vs desktop
+  const centerX = device.width / 2;
+  const centerY = (device.height - filterBarOffset) / 2; // Center of the visible content area
+  const maxDistance = Math.sqrt(centerX * centerX + centerY * centerY);
+  
+  // Function to calculate distance-based scale with center being largest
+  const calculateDistanceScale = (screenX, screenY) => {
+    const distanceFromCenter = Math.sqrt(
+      Math.pow(screenX - centerX, 2) + Math.pow(screenY - centerY, 2)
+    );
+    
+    // Create 50 distinct scaling layers with center being largest
+    const normalizedDistance = Math.min(distanceFromCenter / maxDistance, 1);
+    const layer = Math.floor(normalizedDistance * 50); // 50 layers
+    
+    // Invert the scaling so center is largest (1.0) and edges are smallest (0.3)
+    const layerScale = 1.0 - (layer / 50) * 0.7; // Scale from 1.0 to 0.3
+    
+    // Add smooth interpolation within layers for even smoother scaling
+    const layerProgress = (normalizedDistance * 50) - layer;
+    const nextLayerScale = 1.0 - ((layer + 1) / 50) * 0.7;
+    
+    return Math.max(layerScale + (nextLayerScale - layerScale) * layerProgress, 0.3);
+  };
+  
+  // Enhanced screen ranges for larger circles and spacing
+  const createScreenRange = (axis) => [
+    -200, // Extended range for larger elements
+    200,
+    device[axis] - 200,
+    device[axis] + 200
+  ];
+  
+  const offsetRange = [100, 0, 0, -100]; // Larger offsets for bigger elements
+  
+  const xRange = createScreenRange("width");
+  const yRange = createScreenRange("height");
+  
+  const mapScreenToXOffset = transform(xRange, offsetRange);
+  const mapScreenToYOffset = transform(yRange, offsetRange);
+
+  // Store current plane positions for distance calculation
+  const currentPlaneX = useRef(0);
+  const currentPlaneY = useRef(0);
+
   useMemo(() => {
     // Transform x and scale based on planeX
-    const transform = v => {
-      // Calculate the offset of the icon relative to its position on the screen
-      const screenOffset = v + xOffset + 20;
-
-      // Save the xScale to also be used in the planeY useMemo below.
-      xScale.current = mapScreenXToScale(screenOffset);
+    const transformX = v => {
+      currentPlaneX.current = v;
+      // Calculate circle position relative to the content area center
+      // xOffset and yOffset are the circle's position in the grid
+      // v is the current plane drag offset
+      const contentX = xOffset + v; // Circle's X position in content area
+      const contentY = yOffset + currentPlaneY.current; // Circle's Y position in content area
+      
+      // Calculate distance from content area center
+      xScale.current = calculateDistanceScale(contentX, contentY);
       const newScale = Math.min(xScale.current, yScale.current);
 
-      // Any changed motion values are only rendered once per frame,
-      // so we can repeat the scale.set and it'll only render once,
-      // with latest values passed to it
       scale.set(newScale);
-      x.set(mapScreenToXOffset(screenOffset));
+      x.set(mapScreenToXOffset(contentX));
     };
 
-    return planeX.onRenderRequest(transform);
-  }, [planeX, scale, x, xOffset]);
+    return planeX.onRenderRequest(transformX);
+  }, [planeX, scale, x, xOffset, yOffset, centerX, centerY, maxDistance]);
 
   useMemo(() => {
     // Transform y and scale based on planeY
-    const transform = v => {
-      const screenOffset = v + yOffset + 20;
-      yScale.current = mapScreenYToScale(screenOffset);
+    const transformY = v => {
+      currentPlaneY.current = v;
+      // Calculate circle position relative to the content area center
+      const contentX = xOffset + currentPlaneX.current; // Circle's X position in content area
+      const contentY = yOffset + v; // Circle's Y position in content area
+      
+      // Calculate distance from content area center
+      yScale.current = calculateDistanceScale(contentX, contentY);
       const newScale = Math.min(xScale.current, yScale.current);
+      
       scale.set(newScale);
-      y.set(mapScreenToYOffset(screenOffset));
+      y.set(mapScreenToYOffset(contentY));
     };
 
-    return planeY.onRenderRequest(transform);
-  }, [planeY, scale, y, yOffset]);
+    return planeY.onRenderRequest(transformY);
+  }, [planeY, scale, y, xOffset, yOffset, centerX, centerY, maxDistance]);
 }
-
-// As the draggable plane moves around we want to map each icon's position
-// on the screen to new x/y positions and scale. As they get smaller we move them
-// back into the screen slightly until they disappear.
-// This function basically generates an inputRange for the `transform` function
-// that's maps from when an icon is 60px outside an edge of the screen to
-// when it's 80px inside the screen.
-const createScreenRange = axis => [
-  -60,
-  80,
-  device[axis] - (icon.size + icon.margin) / 2 - 80,
-  device[axis] - (icon.size + icon.margin) / 2 + 60
-];
-// Try changing these values to see how scrolling affects the scale and position of the icons
-const scaleRange = [0, 1, 1, 0];
-const xRange = createScreenRange("width");
-const yRange = createScreenRange("height");
-const mapScreenToXOffset = transform(xRange, [50, 0, 0, -50]);
-const mapScreenToYOffset = transform(yRange, [50, 0, 0, -50]);
-const mapScreenXToScale = transform(xRange, scaleRange);
-const mapScreenYToScale = transform(yRange, scaleRange);

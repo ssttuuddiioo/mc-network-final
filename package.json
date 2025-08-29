@@ -5,9 +5,11 @@
   "keywords": [],
   "main": "src/index.js",
   "dependencies": {
+    "@supabase/supabase-js": "^2.38.0",
     "framer-motion": "1.6.15",
     "react": "16.8.3",
     "react-dom": "16.8.3",
+    "react-router-dom": "^5.3.4",
     "react-scripts": "2.1.8"
   },
   "devDependencies": {
@@ -15,6 +17,7 @@
   },
   "scripts": {
     "start": "react-scripts start",
+    "dev": "PORT=3015 react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test --env=jsdom",
     "eject": "react-scripts eject"
