@@ -17,3 +17,4 @@ A responsive company showcase with real-time collaborative editing.
 - React + Framer Motion
 - Supabase (Database + Real-time)
 - Vercel (Hosting)
+# Deploy fix
