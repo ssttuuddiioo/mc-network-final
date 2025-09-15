@@ -157,9 +157,13 @@ export function AdminPanel() {
       description: '',
       logo: '',
       headerImage: '',
+      qrCode: '',
       website: '',
       funding: '',
       industry: [],
+      modifiers: [],
+      newlabRelationship: '',
+      newlabLocation: '',
       detroitStory: '',
       images: []
     });
@@ -265,20 +269,23 @@ export function AdminPanel() {
 
   const exportLocalCSV = () => {
     // Convert local companies back to CSV format
-    const csvHeader = "Company Name,Logo URL,Header Image URL,Photo URL,Tagline,Description,Detroit's story,Funding Stage,Industry,Industry 2,Industry 3,Website URL";
+    const csvHeader = "Company Name,Logo URL,Header Image URL,QR Code URL,Photo URL,Tagline,Description,Funding Stage,Industry,Industry 2,Industry 3,Modifiers,Newlab Relationship,Newlab Location,Website URL";
     const csvRows = companies.map(company => {
       return [
         company.name,
         company.logo || '',
         company.headerImage || '',
+        company.qrCode || '',
         (company.images && company.images[0]) || '',
         company.tagline || '',
         company.description || '',
-        company.detroitStory || '',
         company.funding || '',
         (company.industry && company.industry[0]) || '',
         (company.industry && company.industry[1]) || '',
         (company.industry && company.industry[2]) || '',
+        (company.modifiers && company.modifiers.join(', ')) || '',
+        company.newlabRelationship || '',
+        company.newlabLocation || '',
         company.website || ''
       ].map(field => `"${(field || '').replace(/"/g, '""')}"`).join(',');
     });
@@ -685,13 +692,14 @@ function CompanyForm({ company, onSave, onCancel, onChange }) {
     
     const parsedData = parseBulkCompanyText(bulkText);
     
-    // Merge with existing company data, preserving logo and headerImage
+    // Merge with existing company data, preserving logo, headerImage, and qrCode
     const updatedCompany = {
       ...company,
       ...parsedData,
-      // Always preserve the photo fields
+      // Always preserve the photo/media fields
       logo: company.logo || '',
-      headerImage: company.headerImage || ''
+      headerImage: company.headerImage || '',
+      qrCode: company.qrCode || ''
     };
     
     onChange(updatedCompany);
@@ -780,7 +788,7 @@ function CompanyForm({ company, onSave, onCancel, onChange }) {
                 fontSize: '14px',
                 lineHeight: '1.4'
               }}>
-                Paste structured company data below. This will auto-fill the form fields while preserving your logo and header image URLs.
+                Paste structured company data below. This will auto-fill the form fields while preserving your logo, header image, and QR code URLs.
               </p>
               
               <textarea
@@ -956,6 +964,28 @@ function CompanyForm({ company, onSave, onCancel, onChange }) {
 
         <div style={{ marginBottom: '15px' }}>
           <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', color: 'var(--text-primary)', fontSize: '14px' }}>
+            QR Code URL
+          </label>
+          <input
+            type="url"
+            value={company.qrCode || ''}
+            onChange={(e) => onChange({...company, qrCode: e.target.value})}
+            style={{ 
+              width: '100%', 
+              padding: '12px', 
+              border: '1px solid var(--border)', 
+              borderRadius: '8px',
+              fontSize: '14px',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-primary)',
+              outline: 'none'
+            }}
+            placeholder="https://example.com/qr-code.png"
+          />
+        </div>
+
+        <div style={{ marginBottom: '15px' }}>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', color: 'var(--text-primary)', fontSize: '14px' }}>
             Website URL
           </label>
           <input
@@ -1024,6 +1054,82 @@ function CompanyForm({ company, onSave, onCancel, onChange }) {
             }}
             placeholder="e.g. Technology, Manufacturing, AI"
           />
+        </div>
+
+        <div style={{ marginBottom: '15px' }}>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', color: 'var(--text-primary)', fontSize: '14px' }}>
+            Modifiers (Focus Areas)
+          </label>
+          <input
+            type="text"
+            value={company.modifiers ? company.modifiers.join(', ') : ''}
+            onChange={(e) => onChange({
+              ...company, 
+              modifiers: e.target.value.split(',').map(s => s.trim()).filter(s => s)
+            })}
+            style={{ 
+              width: '100%', 
+              padding: '12px', 
+              border: '1px solid var(--border)', 
+              borderRadius: '8px',
+              fontSize: '14px',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-primary)',
+              outline: 'none'
+            }}
+            placeholder="e.g. Climate, Innovation, Sustainability"
+          />
+        </div>
+
+        <div style={{ marginBottom: '15px' }}>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', color: 'var(--text-primary)', fontSize: '14px' }}>
+            Newlab Relationship
+          </label>
+          <select
+            value={company.newlabRelationship || ''}
+            onChange={(e) => onChange({...company, newlabRelationship: e.target.value})}
+            style={{ 
+              width: '100%', 
+              padding: '12px', 
+              border: '1px solid var(--border)', 
+              borderRadius: '8px',
+              fontSize: '14px',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-primary)',
+              outline: 'none'
+            }}
+          >
+            <option value="">Select relationship...</option>
+            <option value="Resident">Resident</option>
+            <option value="Portfolio">Portfolio</option>
+            <option value="Partner">Partner</option>
+            <option value="Alumni">Alumni</option>
+          </select>
+        </div>
+
+        <div style={{ marginBottom: '15px' }}>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', color: 'var(--text-primary)', fontSize: '14px' }}>
+            Newlab Location
+          </label>
+          <select
+            value={company.newlabLocation || ''}
+            onChange={(e) => onChange({...company, newlabLocation: e.target.value})}
+            style={{ 
+              width: '100%', 
+              padding: '12px', 
+              border: '1px solid var(--border)', 
+              borderRadius: '8px',
+              fontSize: '14px',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-primary)',
+              outline: 'none'
+            }}
+          >
+            <option value="">Select location...</option>
+            <option value="Detroit">Detroit</option>
+            <option value="Brooklyn">Brooklyn</option>
+            <option value="Remote">Remote</option>
+          </select>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>

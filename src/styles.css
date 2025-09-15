@@ -32,6 +32,43 @@ body {
   transition: background-color 0.3s ease;
 }
 
+/* Smooth scrolling for the entire page */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Enhanced scrolling performance */
+* {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Optimize animations for better performance */
+.company-list-item {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+}
+
+/* Bento box scroll animations */
+.bento-card-3d {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+  perspective: 1000px;
+}
+
+/* Smooth parallax scrolling */
+.parallax-container {
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+/* Enhanced scroll performance */
+.scroll-section {
+  contain: layout style paint;
+  will-change: transform, opacity;
+}
+
 .company-grid-container {
   width: 100vw;
   height: 100vh;
@@ -143,7 +180,14 @@ button:active {
 
 /* Smooth transitions for all interactive elements */
 button, .company-item, .filter-card {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Enhanced responsiveness for company items */
+.company-item {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
 }
 
 /* Form input styling for better readability */

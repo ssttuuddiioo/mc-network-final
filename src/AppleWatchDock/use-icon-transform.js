@@ -25,7 +25,7 @@ export function useIconTransform({
   const filterBarOffset = window.innerWidth <= 768 ? 80 : 60; // Mobile vs desktop
   const centerX = device.width / 2;
   const centerY = (device.height - filterBarOffset) / 2; // Center of the visible content area
-  const maxDistance = Math.sqrt(centerX * centerX + centerY * centerY);
+  const maxDistance = Math.sqrt(centerX * centerX + centerY * centerY) * 0.85; // Smaller effective radius for more responsive scaling
   
   // Function to calculate distance-based scale with center being largest
   const calculateDistanceScale = (screenX, screenY) => {
@@ -33,29 +33,33 @@ export function useIconTransform({
       Math.pow(screenX - centerX, 2) + Math.pow(screenY - centerY, 2)
     );
     
-    // Create 50 distinct scaling layers with center being largest
+    // Create 80 distinct scaling layers for more granular responsiveness
     const normalizedDistance = Math.min(distanceFromCenter / maxDistance, 1);
-    const layer = Math.floor(normalizedDistance * 50); // 50 layers
+    const layer = Math.floor(normalizedDistance * 80); // 80 layers for smoother transitions
     
-    // Invert the scaling so center is largest (1.0) and edges are smallest (0.3)
-    const layerScale = 1.0 - (layer / 50) * 0.7; // Scale from 1.0 to 0.3
+    // More dramatic scaling with steeper curve for better reactivity
+    const scaleCurve = Math.pow(1 - normalizedDistance, 1.5); // Exponential curve
+    const layerScale = 0.3 + scaleCurve * 1.0; // Scale from 1.3 to 0.3
     
-    // Add smooth interpolation within layers for even smoother scaling
-    const layerProgress = (normalizedDistance * 50) - layer;
-    const nextLayerScale = 1.0 - ((layer + 1) / 50) * 0.7;
+    // Enhanced smooth interpolation for ultra-responsive scaling
+    const layerProgress = (normalizedDistance * 80) - layer;
+    const nextScaleCurve = Math.pow(1 - Math.min((layer + 1) / 80, 1), 1.5);
+    const nextLayerScale = 0.3 + nextScaleCurve * 1.0;
     
-    return Math.max(layerScale + (nextLayerScale - layerScale) * layerProgress, 0.3);
+    // Add micro-interpolation for buttery smooth scaling
+    const finalScale = layerScale + (nextLayerScale - layerScale) * layerProgress;
+    return Math.max(finalScale, 0.25);
   };
   
-  // Enhanced screen ranges for larger circles and spacing
+  // More responsive screen ranges for immediate feedback
   const createScreenRange = (axis) => [
-    -200, // Extended range for larger elements
-    200,
-    device[axis] - 200,
-    device[axis] + 200
+    -150, // Tighter range for more immediate scaling response
+    150,
+    device[axis] - 150,
+    device[axis] + 150
   ];
   
-  const offsetRange = [100, 0, 0, -100]; // Larger offsets for bigger elements
+  const offsetRange = [80, 0, 0, -80]; // More responsive offsets
   
   const xRange = createScreenRange("width");
   const yRange = createScreenRange("height");

@@ -27,7 +27,7 @@ export const getResponsiveDimensions = () => {
   }
   
   const iconSize = Math.max(baseIconSize * (deviceWidth / 1200), minIconSize);
-  const iconMargin = iconSize * 0.15; // Slightly tighter spacing for better screen utilization
+  const iconMargin = iconSize * 0.08; // Much tighter spacing for honeycomb effect
   
   // Create a large grid for infinite scrolling effect
   const cellWidth = iconSize + iconMargin;

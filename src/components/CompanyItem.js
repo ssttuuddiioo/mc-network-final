@@ -14,9 +14,9 @@ export function CompanyItem({ row, col, company, planeX, planeY, dimensions, onC
   const { cellWidth, cellHeight } = grid;
 
   // Calculate the origin x and y offsets using proper grid positioning
-  // Hexagonal offset for Apple Watch style arrangement
-  const xOffset = col * cellWidth + (row % 2) * (cellWidth / 2);
-  const yOffset = row * cellHeight;
+  // Enhanced hexagonal offset for true honeycomb pattern
+  const xOffset = col * cellWidth + (row % 2) * (cellWidth * 0.5);
+  const yOffset = row * cellHeight * 0.75; // Tighter vertical spacing for honeycomb
 
   // Transform the icon's x, y and scale based on the position of the draggable plane
   useIconTransform({ 
@@ -58,8 +58,9 @@ export function CompanyItem({ row, col, company, planeX, planeY, dimensions, onC
       whileTap={{ scale: 0.95 }}
       transition={{
         type: "spring",
-        stiffness: 300,
-        damping: 30
+        stiffness: 400,
+        damping: 25,
+        mass: 0.8
       }}
     >
       {useEmoji ? (

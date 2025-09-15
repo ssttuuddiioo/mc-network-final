@@ -10,6 +10,7 @@ export const parseCSV = (csvContent) => {
   const nameIndex = headers.findIndex(h => h.toLowerCase().includes('company name'));
   const logoIndex = headers.findIndex(h => h.toLowerCase().includes('logo url'));
   const headerImageIndex = headers.findIndex(h => h.toLowerCase().includes('header image'));
+  const qrCodeIndex = headers.findIndex(h => h.toLowerCase().includes('qr code'));
   const photoIndex = headers.findIndex(h => h.toLowerCase().includes('photo url'));
   const taglineIndex = headers.findIndex(h => h.toLowerCase().includes('tagline'));
   const descriptionIndex = headers.findIndex(h => h.toLowerCase().includes('description'));
@@ -49,6 +50,7 @@ export const parseCSV = (csvContent) => {
       name: name,
       logo: (columns[logoIndex] && columns[logoIndex].trim()) || getPlaceholderLogo(name),
       headerImage: (columns[headerImageIndex] && columns[headerImageIndex].trim()) || getPlaceholderImage(name, 1),
+      qrCode: (columns[qrCodeIndex] && columns[qrCodeIndex].trim()) || '',
       tagline: (columns[taglineIndex] && columns[taglineIndex].trim()) || '',
       description: (columns[descriptionIndex] && columns[descriptionIndex].trim()) || 'No description available',
       detroitStory: (columns[detroitStoryIndex] && columns[detroitStoryIndex].trim()) || '',
