@@ -1,10 +1,35 @@
+:root {
+  /* Sophisticated dark color palette */
+  --bg-primary: #0d0d0d;
+  --bg-secondary: #1a1a1a;
+  --bg-tertiary: #2a2a2a;
+  --bg-card: #1e1e1e;
+  --bg-card-hover: #252525;
+  --bg-card-accent: #2d1b1b;
+  --text-primary: #ffffff;
+  --text-secondary: #e0e0e0;
+  --text-muted: #9a9a9a;
+  --accent-primary: #FAC853;
+  --accent-secondary: #4ECDC4;
+  --accent-warm: #8b4513;
+  --accent-red: #6b2c2c;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --shadow: rgba(0, 0, 0, 0.6);
+  --shadow-soft: rgba(0, 0, 0, 0.3);
+  --glass: rgba(26, 26, 26, 0.8);
+  --gradient-overlay: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
+}
+
 body {
   margin: 0;
   padding: 0;
   width: 100vw;
   height: 100vh;
-  background: white;
+  background: var(--bg-primary);
+  color: var(--text-primary);
   font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  transition: background-color 0.3s ease;
 }
 
 .company-grid-container {
@@ -84,5 +109,65 @@ button:active {
   justify-content: center;
   height: 100vh;
   font-size: 18px;
-  color: #666;
+  color: var(--text-secondary);
+  background: var(--bg-primary);
+}
+
+/* Floating action button */
+.floating-filter-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  color: var(--bg-primary);
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 8px 32px var(--shadow);
+  z-index: 1000;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+/* Enhanced animations for dark mode */
+@keyframes glow {
+  0%, 100% { box-shadow: 0 8px 32px var(--shadow); }
+  50% { box-shadow: 0 12px 40px var(--shadow), 0 0 20px var(--accent-primary); }
+}
+
+.bento-card {
+  animation: glow 3s ease-in-out infinite;
+}
+
+/* Smooth transitions for all interactive elements */
+button, .company-item, .filter-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Form input styling for better readability */
+input, textarea, select {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--accent-primary) !important;
+  box-shadow: 0 0 0 2px rgba(250, 200, 83, 0.2) !important;
+}
+
+input::placeholder, textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+/* Admin panel enhancements */
+.admin-form-container {
+  background: var(--gradient-overlay), var(--bg-card);
+}
+
+/* Company card hover effects */
+.company-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px var(--shadow);
 }

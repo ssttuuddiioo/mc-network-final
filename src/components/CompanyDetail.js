@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { useParams, useHistory } from "react-router-dom";
 import { loadCompaniesFromCSV } from "../data/companies";
 import { subscribeToDataChanges } from "../utils/dataStorage";
+import { getEmojiPlaceholder, isValidLogoUrl } from "../utils/emojiPlaceholders";
 
 // Generate placeholder image URL
 const getPlaceholderImage = (name, index) => {
@@ -16,6 +17,7 @@ export function CompanyDetail() {
   const history = useHistory();
   const [companies, setCompanies] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
+  const [useEmojiLogo, setUseEmojiLogo] = React.useState(false);
   const company = companies.find(c => c.id === id);
 
   // Load companies from CSV on mount
@@ -45,6 +47,13 @@ export function CompanyDetail() {
     return unsubscribe;
   }, []);
 
+  // Check if we should use emoji for the logo
+  React.useEffect(() => {
+    if (company) {
+      setUseEmojiLogo(!isValidLogoUrl(company.logo));
+    }
+  }, [company]);
+
   if (loading) {
     return (
       <motion.div
@@ -56,7 +65,8 @@ export function CompanyDetail() {
           justifyContent: "center",
           height: "100vh",
           fontSize: "18px",
-          color: "#666"
+          color: "var(--text-secondary)",
+          backgroundColor: "var(--bg-primary)"
         }}
       >
         Loading company details...
@@ -76,7 +86,8 @@ export function CompanyDetail() {
           justifyContent: "center",
           height: "100vh",
           fontSize: "24px",
-          color: "#666"
+          color: "var(--text-secondary)",
+          backgroundColor: "var(--bg-primary)"
         }}
       >
         Company not found
@@ -97,7 +108,7 @@ export function CompanyDetail() {
       transition={{ duration: 0.3 }}
       style={{
         minHeight: "100vh",
-        backgroundColor: "white",
+        backgroundColor: "var(--bg-primary)",
         position: "relative"
       }}
     >
@@ -111,9 +122,9 @@ export function CompanyDetail() {
           top: 0,
           left: 0,
           right: 0,
-          backgroundColor: "rgba(255, 255, 255, 0.95)",
-          backdropFilter: "blur(10px)",
-          borderBottom: "1px solid rgba(0, 0, 0, 0.1)",
+          backgroundColor: "var(--glass)",
+          backdropFilter: "blur(20px)",
+          borderBottom: "1px solid var(--border)",
           padding: "16px 20px",
           zIndex: 1000,
           display: "flex",
@@ -128,12 +139,13 @@ export function CompanyDetail() {
             alignItems: "center",
             gap: "8px",
             padding: "8px 16px",
-            backgroundColor: "#FAC853",
-            color: "black",
+            backgroundColor: "var(--accent-primary)",
+            color: "var(--bg-primary)",
             border: "none",
             borderRadius: "20px",
             cursor: "pointer",
-            fontSize: "14px"
+            fontSize: "14px",
+            fontWeight: "600"
           }}
           whileTap={{ scale: 0.95 }}
         >
@@ -143,7 +155,7 @@ export function CompanyDetail() {
         <h1 style={{ 
           margin: 0, 
           fontSize: "24px", 
-          color: "#333",
+          color: "var(--text-primary)",
           fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
           fontWeight: "bold"
         }}>
@@ -206,36 +218,50 @@ export function CompanyDetail() {
                 height: "120px",
                 borderRadius: "50%",
                 overflow: "hidden",
-                boxShadow: "0 8px 32px rgba(0, 0, 0, 0.15)",
-                backgroundColor: "white",
+                boxShadow: "0 8px 32px var(--shadow)",
+                backgroundColor: "var(--bg-card)",
+                border: "1px solid var(--border)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center"
               }}
             >
-              <img
-                src={company.logo}
-                alt={`${company.name} logo`}
-                style={{
-                  width: "80%",
-                  height: "80%",
-                  objectFit: "contain"
-                }}
-                onError={(e) => {
-                  // Fallback to placeholder if logo fails to load
-                  const placeholder = `https://via.placeholder.com/200x200/4ECDC4/FFFFFF?text=${encodeURIComponent(company.name.slice(0, 2).toUpperCase())}`;
-                  if (e.target.src !== placeholder) {
-                    e.target.src = placeholder;
-                  }
-                }}
-              />
+              {useEmojiLogo ? (
+                <div
+                  style={{
+                    fontSize: "384px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "100%",
+                    height: "100%",
+                    userSelect: "none"
+                  }}
+                >
+                  {getEmojiPlaceholder(company)}
+                </div>
+              ) : (
+                <img
+                  src={company.logo}
+                  alt={`${company.name} logo`}
+                  style={{
+                    width: "80%",
+                    height: "80%",
+                    objectFit: "contain"
+                  }}
+                  onError={(e) => {
+                    // Switch to emoji if image fails to load
+                    setUseEmojiLogo(true);
+                  }}
+                />
+              )}
             </motion.div>
             
             <div>
               <h2 style={{ 
                 margin: "0 0 16px 0", 
                 fontSize: "36px", 
-                color: "#333",
+                color: "var(--text-primary)",
                 fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
                 fontWeight: "bold"
               }}>
@@ -246,7 +272,7 @@ export function CompanyDetail() {
                 <p style={{ 
                   margin: "0 0 16px 0", 
                   fontSize: "20px", 
-                  color: "#FAC853", 
+                  color: "var(--accent-primary)", 
                   fontStyle: "italic",
                   fontWeight: "500",
                   fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif"
@@ -258,7 +284,7 @@ export function CompanyDetail() {
               <p style={{ 
                 margin: "0 0 20px 0", 
                 fontSize: "18px", 
-                color: "#666", 
+                color: "var(--text-secondary)", 
                 lineHeight: 1.6,
                 fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
                 fontWeight: "normal"
@@ -272,8 +298,8 @@ export function CompanyDetail() {
                     key={ind}
                     style={{
                       padding: "6px 16px",
-                      backgroundColor: "#FAC853",
-                      color: "black",
+                      backgroundColor: "var(--accent-primary)",
+                      color: "var(--bg-primary)",
                       borderRadius: "20px",
                       fontSize: "14px",
                       fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
@@ -300,7 +326,7 @@ export function CompanyDetail() {
               <h3 style={{ 
                 fontSize: "24px", 
                 marginBottom: "20px", 
-                color: "#333",
+                color: "var(--text-primary)",
                 fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
                 fontWeight: "bold"
               }}>
@@ -308,14 +334,15 @@ export function CompanyDetail() {
               </h3>
               <div style={{
                 padding: "30px",
-                backgroundColor: "#f8f9fa",
-                borderRadius: "12px",
-                borderLeft: "4px solid #FAC853"
+                backgroundColor: "var(--bg-card)",
+                borderRadius: "16px",
+                border: "1px solid var(--border)",
+                boxShadow: "0 8px 32px var(--shadow)"
               }}>
                 <p style={{ 
                   margin: 0, 
                   fontSize: "16px", 
-                  color: "#333",
+                  color: "var(--text-secondary)",
                   lineHeight: 1.7,
                   fontStyle: "italic",
                   fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
@@ -327,23 +354,45 @@ export function CompanyDetail() {
             </motion.section>
           )}
 
-          {/* Company Details Grid */}
+          {/* Sophisticated Bento Box Grid */}
           <motion.section
             initial={{ y: 50, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.6 }}
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
-              gap: "30px",
-              marginBottom: "60px"
+              gridTemplateColumns: "repeat(12, 1fr)",
+              gap: "24px",
+              marginBottom: "60px",
+              minHeight: "600px"
             }}
           >
+            {/* Hero Overview Card - Large dominant */}
+            <OverviewCard company={company} />
+            
+            {/* Key Metrics Card - Tall format on right */}
+            <MetricsCard company={company} />
+            
+            {/* Location & Founded - Side by side */}
+            <InfoCard 
+              title="Location" 
+              value={company.location} 
+              gridArea="5 / 1 / 7 / 5"
+              accent="warm"
+            />
+            
+            <InfoCard 
+              title="Founded" 
+              value={company.founded} 
+              gridArea="5 / 5 / 7 / 9"
+              accent="neutral"
+            />
+            
+            {/* QR Code Card - Small accent */}
             <QRCard />
-            <InfoCard title="Funding" value={company.funding} />
-            <InfoCard title="Employees" value={company.employees} />
-            <InfoCard title="Location" value={company.location} />
-            <InfoCard title="Founded" value={company.founded} />
+            
+            {/* Call to Action Card - Bottom spanning */}
+            <CTACard company={company} />
           </motion.section>
 
           {/* Tags */}
@@ -356,7 +405,7 @@ export function CompanyDetail() {
               <h3 style={{ 
                 fontSize: "24px", 
                 marginBottom: "20px", 
-                color: "#333",
+                color: "var(--text-primary)",
                 fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
                 fontWeight: "bold"
               }}>
@@ -368,8 +417,9 @@ export function CompanyDetail() {
                     key={tag}
                     style={{
                       padding: "8px 16px",
-                      backgroundColor: "#f0f0f0",
-                      color: "#333",
+                      backgroundColor: "var(--bg-card)",
+                      color: "var(--text-secondary)",
+                      border: "1px solid var(--border)",
                       borderRadius: "20px",
                       fontSize: "14px",
                       fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
@@ -392,50 +442,92 @@ function QRCard() {
   return (
     <motion.div
       style={{
+        gridArea: "5 / 9 / 7 / 13",
         padding: "24px",
-        backgroundColor: "#f8f9fa",
-        borderRadius: "12px",
-        boxShadow: "0 2px 12px rgba(0, 0, 0, 0.08)",
+        backgroundColor: "var(--bg-card)",
+        borderRadius: "24px",
+        border: "1px solid var(--border-subtle)",
+        boxShadow: "0 8px 32px var(--shadow-soft)",
+        background: "var(--gradient-overlay), var(--bg-card)",
         display: "flex",
+        flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        aspectRatio: "1", // Makes it square
-        minHeight: "200px" // Ensure minimum size for bento feel
+        position: "relative",
+        overflow: "hidden"
+      }}
+      whileHover={{ 
+        scale: 1.02,
+        boxShadow: "0 12px 40px var(--shadow)"
       }}
     >
       <img
         src="/qr.png"
-        alt="QR Code"
+        alt="Connect with us"
         style={{
-          width: "100%",
-          height: "100%",
-          maxWidth: "180px",
-          maxHeight: "180px",
-          objectFit: "contain"
+          width: "80px",
+          height: "80px",
+          objectFit: "contain",
+          marginBottom: "16px"
         }}
       />
+      <p style={{
+        color: "var(--text-muted)",
+        fontSize: "12px",
+        textAlign: "center",
+        margin: 0,
+        fontWeight: "500",
+        textTransform: "uppercase",
+        letterSpacing: "0.5px"
+      }}>
+        Connect
+      </p>
     </motion.div>
   );
 }
 
-function InfoCard({ title, value, isLink = false }) {
+function InfoCard({ title, value, isLink = false, gridArea, accent = "neutral" }) {
+  const getAccentColors = (accent) => {
+    switch(accent) {
+      case "primary": return { bg: "var(--bg-card)", border: "var(--accent-primary)" };
+      case "secondary": return { bg: "var(--bg-card)", border: "var(--accent-secondary)" };
+      case "warm": return { bg: "var(--bg-card-accent)", border: "var(--accent-warm)" };
+      case "red": return { bg: "var(--accent-red)", border: "var(--accent-red)" };
+      default: return { bg: "var(--bg-card)", border: "var(--border-subtle)" };
+    }
+  };
+
+  const colors = getAccentColors(accent);
+
   return (
     <motion.div
       style={{
-        padding: "24px",
-        backgroundColor: "#f8f9fa",
-        borderRadius: "12px",
-        boxShadow: "0 2px 12px rgba(0, 0, 0, 0.08)"
+        gridArea: gridArea,
+        padding: "32px",
+        backgroundColor: colors.bg,
+        borderRadius: "24px",
+        border: `1px solid ${colors.border}`,
+        boxShadow: "0 8px 32px var(--shadow-soft)",
+        background: `var(--gradient-overlay), ${colors.bg}`,
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        position: "relative",
+        overflow: "hidden"
+      }}
+      whileHover={{ 
+        scale: 1.02,
+        boxShadow: "0 12px 40px var(--shadow)"
       }}
     >
       <h4 style={{ 
-        margin: "0 0 12px 0", 
-        fontSize: "14px", 
-        color: "#666", 
+        margin: "0 0 20px 0", 
+        fontSize: "11px", 
+        color: "var(--text-muted)", 
         textTransform: "uppercase",
-        letterSpacing: "0.5px",
+        letterSpacing: "1.2px",
         fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
-        fontWeight: "bold"
+        fontWeight: "700"
       }}>
         {title}
       </h4>
@@ -445,11 +537,12 @@ function InfoCard({ title, value, isLink = false }) {
           target="_blank"
           rel="noopener noreferrer"
           style={{
-            fontSize: "16px",
-            color: "#FAC853",
+            fontSize: "20px",
+            color: "var(--text-primary)",
             textDecoration: "none",
-            fontWeight: "500",
-            fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif"
+            fontWeight: "600",
+            fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+            lineHeight: "1.3"
           }}
         >
           {value}
@@ -457,14 +550,212 @@ function InfoCard({ title, value, isLink = false }) {
       ) : (
         <p style={{ 
           margin: 0, 
-          fontSize: "16px", 
-          color: "#333",
-          fontWeight: "500",
-          fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif"
+          fontSize: "20px", 
+          color: "var(--text-primary)",
+          fontWeight: "600",
+          fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+          lineHeight: "1.3"
         }}>
           {value}
         </p>
       )}
+    </motion.div>
+  );
+}
+
+// New sophisticated card components
+function OverviewCard({ company }) {
+  return (
+    <motion.div
+      style={{
+        gridArea: "1 / 1 / 5 / 9",
+        padding: "40px",
+        backgroundColor: "var(--bg-card)",
+        borderRadius: "24px",
+        border: "1px solid var(--border-subtle)",
+        boxShadow: "0 12px 48px var(--shadow)",
+        background: "var(--gradient-overlay), var(--bg-card)",
+        display: "flex",
+        flexDirection: "column",
+        position: "relative",
+        overflow: "hidden"
+      }}
+      whileHover={{ 
+        scale: 1.01,
+        boxShadow: "0 16px 56px var(--shadow)"
+      }}
+    >
+      <h2 style={{
+        fontSize: "32px",
+        fontWeight: "700",
+        color: "var(--text-primary)",
+        marginBottom: "16px",
+        lineHeight: "1.2"
+      }}>
+        Company Overview
+      </h2>
+      
+      <p style={{
+        fontSize: "18px",
+        color: "var(--text-secondary)",
+        lineHeight: "1.6",
+        marginBottom: "24px"
+      }}>
+        {company.description}
+      </p>
+
+      {company.detroitStory && company.detroitStory !== '[Detroit story coming soon]' && (
+        <>
+          <h3 style={{
+            fontSize: "16px",
+            fontWeight: "600",
+            color: "var(--accent-primary)",
+            textTransform: "uppercase",
+            letterSpacing: "1px",
+            marginBottom: "12px"
+          }}>
+            Detroit Connection
+          </h3>
+          <p style={{
+            fontSize: "16px",
+            color: "var(--text-muted)",
+            lineHeight: "1.6",
+            fontStyle: "italic"
+          }}>
+            {company.detroitStory}
+          </p>
+        </>
+      )}
+    </motion.div>
+  );
+}
+
+function MetricsCard({ company }) {
+  const metrics = [
+    { label: "Industry Focus", value: (company.industry && company.industry[0]) || "Technology" },
+    { label: "Stage", value: company.funding || "Early Stage" },
+    { label: "Founded", value: company.founded || "Recently" }
+  ];
+
+  return (
+    <motion.div
+      style={{
+        gridArea: "1 / 9 / 5 / 13",
+        padding: "32px",
+        backgroundColor: "var(--accent-red)",
+        borderRadius: "24px",
+        border: "1px solid var(--accent-red)",
+        boxShadow: "0 12px 48px var(--shadow)",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        position: "relative",
+        overflow: "hidden"
+      }}
+      whileHover={{ 
+        scale: 1.02,
+        boxShadow: "0 16px 56px var(--shadow)"
+      }}
+    >
+      <h3 style={{
+        fontSize: "24px",
+        fontWeight: "700",
+        color: "var(--text-primary)",
+        marginBottom: "24px"
+      }}>
+        Key Metrics
+      </h3>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+        {metrics.map((metric, index) => (
+          <div key={index}>
+            <p style={{
+              fontSize: "11px",
+              color: "var(--text-muted)",
+              textTransform: "uppercase",
+              letterSpacing: "1px",
+              marginBottom: "8px",
+              fontWeight: "600"
+            }}>
+              {metric.label}
+            </p>
+            <p style={{
+              fontSize: "18px",
+              color: "var(--text-primary)",
+              fontWeight: "600",
+              margin: 0
+            }}>
+              {metric.value}
+            </p>
+          </div>
+        ))}
+      </div>
+    </motion.div>
+  );
+}
+
+function CTACard({ company }) {
+  return (
+    <motion.div
+      style={{
+        gridArea: "7 / 1 / 9 / 13",
+        padding: "32px",
+        backgroundColor: "var(--accent-warm)",
+        borderRadius: "24px",
+        border: "1px solid var(--accent-warm)",
+        boxShadow: "0 12px 48px var(--shadow)",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        position: "relative",
+        overflow: "hidden",
+        cursor: "pointer"
+      }}
+      whileHover={{ 
+        scale: 1.02,
+        boxShadow: "0 16px 56px var(--shadow)"
+      }}
+      whileTap={{ scale: 0.98 }}
+    >
+      <h3 style={{
+        fontSize: "24px",
+        fontWeight: "700",
+        color: "var(--text-primary)",
+        marginBottom: "16px"
+      }}>
+        What's Next
+      </h3>
+      
+      <p style={{
+        fontSize: "16px",
+        color: "var(--text-secondary)",
+        lineHeight: "1.5",
+        marginBottom: "20px"
+      }}>
+        Ready to learn more about {company.name}? Connect with the team to explore partnerships and opportunities.
+      </p>
+
+      <div style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between"
+      }}>
+        <span style={{
+          fontSize: "14px",
+          color: "var(--text-primary)",
+          fontWeight: "600",
+          textTransform: "uppercase",
+          letterSpacing: "1px"
+        }}>
+          Get in Touch
+        </span>
+        <span style={{
+          fontSize: "20px",
+          color: "var(--text-primary)"
+        }}>
+          →
+        </span>
+      </div>
     </motion.div>
   );
 }

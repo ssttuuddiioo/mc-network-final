@@ -13,6 +13,7 @@ export function CompanyGrid() {
   const [viewMode, setViewMode] = useState("grid"); // "grid" or "list"
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showFilters, setShowFilters] = useState(false);
   const history = useHistory();
 
   // Update dimensions on window resize
@@ -147,7 +148,8 @@ export function CompanyGrid() {
           justifyContent: "center",
           height: "100vh",
           fontSize: "18px",
-          color: "#666"
+          color: "var(--text-secondary)",
+          backgroundColor: "var(--bg-primary)"
         }}
       >
         Loading companies...
@@ -167,7 +169,8 @@ export function CompanyGrid() {
           justifyContent: "center",
           height: "100vh",
           fontSize: "18px",
-          color: "#666"
+          color: "var(--text-secondary)",
+          backgroundColor: "var(--bg-primary)"
         }}
       >
         No companies found. Please check the CSV file.
@@ -183,15 +186,49 @@ export function CompanyGrid() {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.3 }}
     >
-      <FilterBar
-        selectedIndustries={selectedIndustries}
-        onIndustryChange={setSelectedIndustries}
-        allIndustries={allIndustries}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-      />
+      {/* Conditionally show FilterBar */}
+      {showFilters && (
+        <FilterBar
+          selectedIndustries={selectedIndustries}
+          onIndustryChange={setSelectedIndustries}
+          allIndustries={allIndustries}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+        />
+      )}
       
-      <div className="device" style={device}>
+      {/* Floating Filter Icon */}
+      <motion.button
+        onClick={() => setShowFilters(!showFilters)}
+        style={{
+          position: "fixed",
+          bottom: "24px",
+          right: "24px",
+          width: "64px",
+          height: "64px",
+          borderRadius: "50%",
+          backgroundColor: "var(--accent-primary)",
+          color: "var(--bg-primary)",
+          border: "none",
+          cursor: "pointer",
+          fontSize: "24px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          zIndex: 1000,
+          boxShadow: "0 8px 32px var(--shadow)",
+          fontWeight: "600"
+        }}
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.95 }}
+        initial={{ opacity: 0, scale: 0 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 0.5, type: "spring", stiffness: 300 }}
+      >
+        {showFilters ? "✕" : "🔍"}
+      </motion.button>
+      
+      <div className="device" style={{ ...device, top: showFilters ? 60 : 0, height: showFilters ? "calc(100vh - 60px)" : "100vh" }}>
         <motion.div
           drag
           dragConstraints={dragConstraints}

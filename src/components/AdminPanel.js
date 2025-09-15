@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { parseCSV } from "../utils/csvParser";
+import { getEmojiPlaceholder, isValidLogoUrl } from "../utils/emojiPlaceholders";
+import { parseBulkCompanyText, getBulkImportSample } from "../utils/bulkParser";
 import { 
   saveCompaniesToStorage, 
   loadCompaniesFromStorage, 
@@ -347,21 +349,21 @@ export function AdminPanel() {
         justifyContent: 'center', 
         alignItems: 'center', 
         height: '100vh',
-        backgroundColor: '#f5f5f5'
+        backgroundColor: 'var(--bg-primary)'
       }}>
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={{ opacity: 1, y: 0 }}
           style={{
-            backgroundColor: 'white',
+            backgroundColor: 'var(--bg-primary)',
             padding: '40px',
             borderRadius: '12px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+            boxShadow: '0 8px 32px var(--shadow)',
             minWidth: '300px',
             textAlign: 'center'
           }}
         >
-          <h2 style={{ marginBottom: '20px', color: '#333' }}>Admin Panel</h2>
+          <h2 style={{ marginBottom: '20px', color: 'var(--text-primary)' }}>Admin Panel</h2>
           <input
             type="password"
             placeholder="Enter admin password"
@@ -372,9 +374,12 @@ export function AdminPanel() {
               width: '100%',
               padding: '12px',
               marginBottom: '20px',
-              border: '1px solid #ddd',
+              border: '1px solid var(--border)',
               borderRadius: '6px',
-              fontSize: '16px'
+              fontSize: '16px',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-primary)',
+              outline: 'none'
             }}
           />
           <button 
@@ -399,7 +404,7 @@ export function AdminPanel() {
   }
 
   return (
-    <div style={{ padding: '20px', backgroundColor: '#f5f5f5', minHeight: '100vh' }}>
+    <div style={{ padding: '20px', backgroundColor: 'var(--bg-primary)', minHeight: '100vh' }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
         {/* Supabase Status */}
         {isSupabaseConfigured() && migrationStatus && (
@@ -439,7 +444,7 @@ export function AdminPanel() {
               </div>
             )}
             {migrationStatus.isInSync && (
-              <p style={{ margin: '5px 0', color: '#155724' }}>✅ Database is in sync with CSV</p>
+              <p style={{ margin: '5px 0', color: '#155724' }}><span role="img" aria-label="check mark">✅</span> Database is in sync with CSV</p>
             )}
           </div>
         )}
@@ -467,10 +472,10 @@ export function AdminPanel() {
           flexWrap: 'wrap',
           gap: '10px'
         }}>
-          <h1 style={{ color: '#333', margin: 0 }}>
+          <h1 style={{ color: 'var(--text-primary)', margin: 0 }}>
             Company Admin Panel
             {isSupabaseConfigured() && (
-              <span style={{ fontSize: '14px', color: '#666', fontWeight: 'normal' }}>
+              <span style={{ fontSize: '14px', color: 'var(--text-secondary)', fontWeight: 'normal' }}>
                 {' '}(Supabase Enabled)
               </span>
             )}
@@ -543,7 +548,7 @@ export function AdminPanel() {
           </div>
         ) : (
           <>
-            <div style={{ marginBottom: '20px', color: '#666' }}>
+            <div style={{ marginBottom: '20px', color: 'var(--text-secondary)' }}>
               Total Companies: {companies.length}
             </div>
 
@@ -559,40 +564,62 @@ export function AdminPanel() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   style={{
-                    backgroundColor: 'white',
+                    backgroundColor: 'var(--bg-primary)',
                     padding: '20px',
                     borderRadius: '8px',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                    boxShadow: '0 4px 16px var(--shadow)'
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'flex-start', marginBottom: '15px' }}>
-                    <img 
-                      src={company.logo} 
-                      alt={company.name}
-                      style={{ 
-                        width: '60px', 
-                        height: '60px', 
-                        borderRadius: '50%', 
+                    <div
+                      style={{
+                        width: '60px',
+                        height: '60px',
+                        borderRadius: '50%',
                         marginRight: '15px',
-                        objectFit: 'cover'
+                        backgroundColor: 'var(--bg-card)',
+                        border: '1px solid var(--border)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        overflow: 'hidden'
                       }}
-                      onError={(e) => {
-                        e.target.style.display = 'none';
-                      }}
-                    />
+                    >
+                      {!isValidLogoUrl(company.logo) ? (
+                        <span style={{ 
+                            fontSize: '192px',
+                          userSelect: 'none'
+                        }}>
+                          {getEmojiPlaceholder(company)}
+                        </span>
+                      ) : (
+                        <img 
+                          src={company.logo} 
+                          alt={company.name}
+                          style={{ 
+                            width: '80%', 
+                            height: '80%', 
+                            objectFit: 'contain'
+                          }}
+                          onError={(e) => {
+                            e.target.parentElement.innerHTML = `<span style="font-size: 192px; user-select: none;">${getEmojiPlaceholder(company)}</span>`;
+                          }}
+                        />
+                      )}
+                    </div>
                     <div style={{ flex: 1 }}>
-                      <h3 style={{ margin: '0 0 5px 0', fontSize: '18px' }}>{company.name}</h3>
-                      <p style={{ fontSize: '14px', color: '#666', margin: '0 0 10px 0' }}>
+                      <h3 style={{ margin: '0 0 5px 0', fontSize: '18px', color: 'var(--text-primary)', fontWeight: '600' }}>{company.name}</h3>
+                      <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: '0 0 10px 0' }}>
                         {company.tagline}
                       </p>
                     </div>
                   </div>
                   
-                  <p style={{ fontSize: '13px', color: '#999', marginBottom: '10px' }}>
+                  <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '10px' }}>
                     {(company.industry && company.industry.join(', ')) || 'No industry'} • {company.funding}
                   </p>
                   
-                  <p style={{ fontSize: '12px', color: '#777', marginBottom: '15px', lineHeight: '1.4' }}>
+                  <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '15px', lineHeight: '1.4' }}>
                     {(company.description && company.description.slice(0, 100)) || 'No description'}...
                   </p>
                   
@@ -650,6 +677,28 @@ export function AdminPanel() {
 
 // Company Form Component
 function CompanyForm({ company, onSave, onCancel, onChange }) {
+  const [bulkText, setBulkText] = useState('');
+  const [showBulkImport, setShowBulkImport] = useState(false);
+
+  const handleBulkImport = () => {
+    if (!bulkText.trim()) return;
+    
+    const parsedData = parseBulkCompanyText(bulkText);
+    
+    // Merge with existing company data, preserving logo and headerImage
+    const updatedCompany = {
+      ...company,
+      ...parsedData,
+      // Always preserve the photo fields
+      logo: company.logo || '',
+      headerImage: company.headerImage || ''
+    };
+    
+    onChange(updatedCompany);
+    setBulkText('');
+    setShowBulkImport(false);
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -660,33 +709,141 @@ function CompanyForm({ company, onSave, onCancel, onChange }) {
         left: 0,
         right: 0,
         bottom: 0,
-        backgroundColor: 'rgba(0,0,0,0.5)',
+        backgroundColor: 'rgba(0,0,0,0.8)',
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
         zIndex: 1000,
-        padding: '20px'
+        padding: '20px',
+        backdropFilter: 'blur(8px)'
       }}
     >
       <motion.div
         initial={{ scale: 0.9 }}
         animate={{ scale: 1 }}
         style={{
-          backgroundColor: 'white',
-          padding: '30px',
-          borderRadius: '12px',
+          backgroundColor: 'var(--bg-card)',
+          padding: '32px',
+          borderRadius: '16px',
+          border: '1px solid var(--border)',
+          boxShadow: '0 12px 48px var(--shadow)',
           maxWidth: '600px',
           width: '100%',
-          maxHeight: '80vh',
+          maxHeight: '85vh',
           overflow: 'auto'
         }}
       >
-        <h2 style={{ marginBottom: '20px' }}>
+        <h2 style={{ marginBottom: '20px', color: 'var(--text-primary)', fontSize: '24px', fontWeight: '600' }}>
           {company.id ? 'Edit Company' : 'Add New Company'}
         </h2>
+
+        {/* Bulk Import Section */}
+        <div style={{ 
+          marginBottom: '25px', 
+          padding: '20px', 
+          backgroundColor: 'var(--bg-tertiary)', 
+          borderRadius: '12px',
+          border: '1px solid var(--border)'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '15px' }}>
+            <h3 style={{ 
+              margin: 0, 
+              color: 'var(--text-primary)', 
+              fontSize: '16px', 
+              fontWeight: '600' 
+            }}>
+              <span role="img" aria-label="rocket">🚀</span> Bulk Import
+            </h3>
+            <button
+              type="button"
+              onClick={() => setShowBulkImport(!showBulkImport)}
+              style={{
+                padding: '8px 16px',
+                backgroundColor: showBulkImport ? 'var(--accent-primary)' : 'var(--bg-card)',
+                color: showBulkImport ? 'var(--bg-primary)' : 'var(--text-primary)',
+                border: '1px solid var(--accent-primary)',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                fontSize: '12px',
+                fontWeight: '600'
+              }}
+            >
+              {showBulkImport ? 'Hide' : 'Show'} Bulk Import
+            </button>
+          </div>
+          
+          {showBulkImport && (
+            <>
+              <p style={{ 
+                margin: '0 0 15px 0', 
+                color: 'var(--text-secondary)', 
+                fontSize: '14px',
+                lineHeight: '1.4'
+              }}>
+                Paste structured company data below. This will auto-fill the form fields while preserving your logo and header image URLs.
+              </p>
+              
+              <textarea
+                value={bulkText}
+                onChange={(e) => setBulkText(e.target.value)}
+                placeholder={getBulkImportSample()}
+                style={{
+                  width: '100%',
+                  height: '200px',
+                  padding: '12px',
+                  border: '1px solid var(--border)',
+                  borderRadius: '8px',
+                  fontSize: '13px',
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--text-primary)',
+                  outline: 'none',
+                  fontFamily: 'monospace',
+                  lineHeight: '1.4',
+                  resize: 'vertical'
+                }}
+              />
+              
+              <div style={{ marginTop: '15px', display: 'flex', gap: '10px' }}>
+                <button
+                  type="button"
+                  onClick={handleBulkImport}
+                  disabled={!bulkText.trim()}
+                  style={{
+                    padding: '10px 20px',
+                    backgroundColor: bulkText.trim() ? 'var(--accent-primary)' : 'var(--bg-card)',
+                    color: bulkText.trim() ? 'var(--bg-primary)' : 'var(--text-muted)',
+                    border: '1px solid var(--accent-primary)',
+                    borderRadius: '8px',
+                    cursor: bulkText.trim() ? 'pointer' : 'not-allowed',
+                    fontSize: '14px',
+                    fontWeight: '600'
+                  }}
+                >
+                  <span role="img" aria-label="inbox">📥</span> Import Data
+                </button>
+                
+                <button
+                  type="button"
+                  onClick={() => setBulkText('')}
+                  style={{
+                    padding: '10px 16px',
+                    backgroundColor: 'transparent',
+                    color: 'var(--text-muted)',
+                    border: '1px solid var(--border)',
+                    borderRadius: '8px',
+                    cursor: 'pointer',
+                    fontSize: '14px'
+                  }}
+                >
+                  Clear
+                </button>
+              </div>
+            </>
+          )}
+        </div>
         
         <div style={{ marginBottom: '15px' }}>
-          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', color: 'var(--text-primary)', fontSize: '14px' }}>
             Company Name *
           </label>
           <input
@@ -695,17 +852,20 @@ function CompanyForm({ company, onSave, onCancel, onChange }) {
             onChange={(e) => onChange({...company, name: e.target.value})}
             style={{ 
               width: '100%', 
-              padding: '8px', 
-              border: '1px solid #ddd', 
-              borderRadius: '4px',
-              fontSize: '14px'
+              padding: '12px', 
+              border: '1px solid var(--border)', 
+              borderRadius: '8px',
+              fontSize: '14px',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-primary)',
+              outline: 'none'
             }}
             placeholder="Enter company name"
           />
         </div>
 
         <div style={{ marginBottom: '15px' }}>
-          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', color: 'var(--text-primary)', fontSize: '14px' }}>
             Tagline
           </label>
           <input
@@ -714,17 +874,20 @@ function CompanyForm({ company, onSave, onCancel, onChange }) {
             onChange={(e) => onChange({...company, tagline: e.target.value})}
             style={{ 
               width: '100%', 
-              padding: '8px', 
-              border: '1px solid #ddd', 
-              borderRadius: '4px',
-              fontSize: '14px'
+              padding: '12px', 
+              border: '1px solid var(--border)', 
+              borderRadius: '8px',
+              fontSize: '14px',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-primary)',
+              outline: 'none'
             }}
             placeholder="Short description of what the company does"
           />
         </div>
 
         <div style={{ marginBottom: '15px' }}>
-          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', color: 'var(--text-primary)', fontSize: '14px' }}>
             Description
           </label>
           <textarea
@@ -732,19 +895,23 @@ function CompanyForm({ company, onSave, onCancel, onChange }) {
             onChange={(e) => onChange({...company, description: e.target.value})}
             style={{ 
               width: '100%', 
-              padding: '8px', 
-              border: '1px solid #ddd', 
-              borderRadius: '4px', 
-              height: '80px',
+              padding: '12px', 
+              border: '1px solid var(--border)', 
+              borderRadius: '8px', 
+              height: '100px',
               fontSize: '14px',
-              resize: 'vertical'
+              resize: 'vertical',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-primary)',
+              outline: 'none',
+              fontFamily: 'inherit'
             }}
             placeholder="Detailed description of the company"
           />
         </div>
 
         <div style={{ marginBottom: '15px' }}>
-          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', color: 'var(--text-primary)', fontSize: '14px' }}>
             Logo URL
           </label>
           <input
@@ -753,17 +920,20 @@ function CompanyForm({ company, onSave, onCancel, onChange }) {
             onChange={(e) => onChange({...company, logo: e.target.value})}
             style={{ 
               width: '100%', 
-              padding: '8px', 
-              border: '1px solid #ddd', 
-              borderRadius: '4px',
-              fontSize: '14px'
+              padding: '12px', 
+              border: '1px solid var(--border)', 
+              borderRadius: '8px',
+              fontSize: '14px',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-primary)',
+              outline: 'none'
             }}
             placeholder="https://example.com/logo.png"
           />
         </div>
 
         <div style={{ marginBottom: '15px' }}>
-          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', color: 'var(--text-primary)', fontSize: '14px' }}>
             Header Image URL
           </label>
           <input
@@ -772,17 +942,20 @@ function CompanyForm({ company, onSave, onCancel, onChange }) {
             onChange={(e) => onChange({...company, headerImage: e.target.value})}
             style={{ 
               width: '100%', 
-              padding: '8px', 
-              border: '1px solid #ddd', 
-              borderRadius: '4px',
-              fontSize: '14px'
+              padding: '12px', 
+              border: '1px solid var(--border)', 
+              borderRadius: '8px',
+              fontSize: '14px',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-primary)',
+              outline: 'none'
             }}
             placeholder="https://example.com/header-image.jpg"
           />
         </div>
 
         <div style={{ marginBottom: '15px' }}>
-          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', color: 'var(--text-primary)', fontSize: '14px' }}>
             Website URL
           </label>
           <input
@@ -791,17 +964,20 @@ function CompanyForm({ company, onSave, onCancel, onChange }) {
             onChange={(e) => onChange({...company, website: e.target.value})}
             style={{ 
               width: '100%', 
-              padding: '8px', 
-              border: '1px solid #ddd', 
-              borderRadius: '4px',
-              fontSize: '14px'
+              padding: '12px', 
+              border: '1px solid var(--border)', 
+              borderRadius: '8px',
+              fontSize: '14px',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-primary)',
+              outline: 'none'
             }}
             placeholder="https://company-website.com"
           />
         </div>
 
         <div style={{ marginBottom: '15px' }}>
-          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', color: 'var(--text-primary)', fontSize: '14px' }}>
             Funding Stage
           </label>
           <select
@@ -809,10 +985,13 @@ function CompanyForm({ company, onSave, onCancel, onChange }) {
             onChange={(e) => onChange({...company, funding: e.target.value})}
             style={{ 
               width: '100%', 
-              padding: '8px', 
-              border: '1px solid #ddd', 
-              borderRadius: '4px',
-              fontSize: '14px'
+              padding: '12px', 
+              border: '1px solid var(--border)', 
+              borderRadius: '8px',
+              fontSize: '14px',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-primary)',
+              outline: 'none'
             }}
           >
             <option value="">Select funding stage</option>
@@ -823,7 +1002,7 @@ function CompanyForm({ company, onSave, onCancel, onChange }) {
         </div>
 
         <div style={{ marginBottom: '20px' }}>
-          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', color: 'var(--text-primary)', fontSize: '14px' }}>
             Industries (comma-separated)
           </label>
           <input
@@ -835,10 +1014,13 @@ function CompanyForm({ company, onSave, onCancel, onChange }) {
             })}
             style={{ 
               width: '100%', 
-              padding: '8px', 
-              border: '1px solid #ddd', 
-              borderRadius: '4px',
-              fontSize: '14px'
+              padding: '12px', 
+              border: '1px solid var(--border)', 
+              borderRadius: '8px',
+              fontSize: '14px',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-primary)',
+              outline: 'none'
             }}
             placeholder="e.g. Technology, Manufacturing, AI"
           />
