@@ -1,10 +1,10 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { motion, useMotionValue } from "framer-motion";
-import { useHistory, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { CompanyItem } from "./CompanyItem";
 import { FilterBar } from "./FilterBar";
 import { getResponsiveDimensions } from "../AppleWatchDock/settings";
-import { loadCompaniesFromCSV } from "../data/companies";
+import { loadCompaniesWithCache } from "../data/companies";
 import { subscribeToDataChanges } from "../utils/dataStorage";
 import { getEmojiPlaceholder, isValidLogoUrl } from "../utils/emojiPlaceholders";
 
@@ -15,8 +15,9 @@ export function CompanyGrid() {
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showFilters] = useState(false); // Keep for FilterBar compatibility
-  const history = useHistory();
   const location = useLocation();
+
+  const navigate = useNavigate();
 
   // Get location filter from URL parameters
   const urlParams = new URLSearchParams(location.search);
@@ -41,18 +42,13 @@ export function CompanyGrid() {
 
   // Load companies from CSV on mount
   React.useEffect(() => {
-    const loadData = async () => {
+    const loadData = () => {
       setLoading(true);
-      try {
-        const csvCompanies = await loadCompaniesFromCSV();
+      loadCompaniesWithCache(csvCompanies => {
         setCompanies(csvCompanies);
         console.log('Loaded companies in CompanyGrid:', csvCompanies.length);
-      } catch (error) {
-        console.error('Failed to load companies:', error);
-        setCompanies([]);
-      } finally {
         setLoading(false);
-      }
+      });
     };
     
     loadData();
@@ -140,7 +136,7 @@ export function CompanyGrid() {
   // Handle company click (only if not dragging)
   const handleCompanyClick = (company) => {
     if (!isDragging) {
-      history.push(`/company/${company.id}`);
+      navigate(`/company/${company.id}`);
     }
   };
 
@@ -216,44 +212,56 @@ export function CompanyGrid() {
       
       {/* List Toggle Button - Only show when in grid mode */}
       {viewMode === "grid" && (
-        <motion.button
-          onClick={() => setViewMode("list")}
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.5, type: "spring", stiffness: 300 }}
-          whileHover={{ 
-            scale: 1.1,
-            boxShadow: "0 12px 40px rgba(0,0,0,0.4)"
-          }}
-          whileTap={{ scale: 0.95 }}
+        <div
           style={{
             position: "fixed",
-            bottom: "24px",
-            right: "24px",
-            width: "auto",
-            minWidth: "160px",
-            height: "60px",
-            borderRadius: "30px",
-            padding: "0 24px",
-            backgroundColor: "#4ECDC4",
-            color: "#000000",
-            border: "2px solid #4ECDC4",
-            cursor: "pointer",
+            top: 0,
+            left: 0,
+            width: "100vw",
+            height: "100vh",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            boxShadow: "0 8px 32px var(--shadow)",
-            backdropFilter: "blur(20px)",
-            fontSize: "16px",
-            fontWeight: "700",
-            fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
-            letterSpacing: "0.5px",
+            pointerEvents: "none",
             zIndex: 1000
           }}
-          title="Switch to List View"
         >
-          View Company List
-        </motion.button>
+          <motion.button
+            onClick={() => setViewMode("list")}
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.5, type: "spring", stiffness: 300 }}
+            whileHover={{ 
+              scale: 1.1,
+              boxShadow: "0 12px 40px rgba(0,0,0,0.4)"
+            }}
+            whileTap={{ scale: 0.95 }}
+            style={{
+              width: "auto",
+              minWidth: "200px",
+              height: "70px",
+              borderRadius: "35px",
+              padding: "0 32px",
+              backgroundColor: "#4ECDC4",
+              color: "#000000",
+              border: "2px solid #4ECDC4",
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              boxShadow: "0 12px 48px rgba(78, 205, 196, 0.4)",
+              backdropFilter: "blur(20px)",
+              fontSize: "18px",
+              fontWeight: "700",
+              fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+              letterSpacing: "0.5px",
+              pointerEvents: "auto"
+            }}
+            title="Switch to List View"
+          >
+            View Company List
+          </motion.button>
+        </div>
       )}
       
       {viewMode === "grid" ? (
@@ -309,7 +317,7 @@ export function CompanyGrid() {
           setViewMode={setViewMode}
           locationFilter={locationFilter}
           onClearLocationFilter={() => {
-            history.push('/');
+            navigate('/');
             setViewMode("grid");
           }}
         />

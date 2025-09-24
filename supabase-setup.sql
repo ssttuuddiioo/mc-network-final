@@ -1,7 +1,9 @@
+DROP TABLE IF EXISTS companies;
+
 -- Create the companies table
-CREATE TABLE IF NOT EXISTS companies (
-  id BIGSERIAL PRIMARY KEY,
-  name TEXT UNIQUE NOT NULL,
+CREATE TABLE companies (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
   logo TEXT DEFAULT '',
   images JSONB DEFAULT '[]',
   header_image TEXT DEFAULT '',

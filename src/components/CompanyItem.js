@@ -1,28 +1,16 @@
-import React, { useState } from "react";
-import { motion, useMotionValue } from "framer-motion";
+import React from "react";
+import { motion } from "framer-motion";
 import { useIconTransform } from "../AppleWatchDock/use-icon-transform";
-import { getEmojiPlaceholder, isValidLogoUrl } from "../utils/emojiPlaceholders";
-
+import CompanyImage from "./CompanyImage";
 
 export function CompanyItem({ row, col, company, planeX, planeY, dimensions, onClick, layoutId }) {
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const scale = useMotionValue(1);
-  const [useEmoji, setUseEmoji] = useState(!isValidLogoUrl(company.logo));
-
   const { icon, grid } = dimensions;
   const { cellWidth, cellHeight } = grid;
 
-  // Calculate the origin x and y offsets using proper grid positioning
-  // Enhanced hexagonal offset for true honeycomb pattern
   const xOffset = col * cellWidth + (row % 2) * (cellWidth * 0.5);
-  const yOffset = row * cellHeight * 0.75; // Tighter vertical spacing for honeycomb
+  const yOffset = row * cellHeight * 0.75;
 
-  // Transform the icon's x, y and scale based on the position of the draggable plane
-  useIconTransform({ 
-    x, 
-    y, 
-    scale, 
+  const { scale } = useIconTransform({ 
     planeX, 
     planeY, 
     xOffset, 
@@ -38,8 +26,6 @@ export function CompanyItem({ row, col, company, planeX, planeY, dimensions, onC
         position: "absolute",
         left: xOffset,
         top: yOffset,
-        x,
-        y,
         scale,
         width: icon.size,
         height: icon.size,
@@ -63,39 +49,16 @@ export function CompanyItem({ row, col, company, planeX, planeY, dimensions, onC
         mass: 0.8
       }}
     >
-      {useEmoji ? (
-        <div
-          style={{
-            fontSize: "256px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: "100%",
-            height: "100%",
-            userSelect: "none"
-          }}
-        >
-          {getEmojiPlaceholder(company)}
-        </div>
-      ) : (
-        <motion.img
-          src={company.logo}
-          alt={`${company.name} logo`}
-          style={{
+      <CompanyImage 
+        company={company}
+        imageType="logo"
+        style={{
             width: "80%",
             height: "80%",
             objectFit: "contain",
             borderRadius: "50%"
-          }}
-          loading="lazy"
-          onError={(e) => {
-            // Switch to emoji if image fails to load
-            setUseEmoji(true);
-          }}
-        />
-      )}
-      
-
+        }}
+      />
     </motion.button>
   );
 }

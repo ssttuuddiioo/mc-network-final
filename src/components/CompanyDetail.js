@@ -1,9 +1,11 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { useParams, useHistory } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { loadCompaniesFromCSV } from "../data/companies";
 import { subscribeToDataChanges } from "../utils/dataStorage";
 import { getEmojiPlaceholder, isValidLogoUrl } from "../utils/emojiPlaceholders";
+import CompanyQRCode from './CompanyQRCode';
+import CompanyImage from './CompanyImage';
 
 // Generate placeholder image URL
 const getPlaceholderImage = (name, index) => {
@@ -14,17 +16,18 @@ const getPlaceholderImage = (name, index) => {
 
 export function CompanyDetail() {
   const { id } = useParams();
-  const history = useHistory();
+  const navigate = useNavigate();
   const [companies, setCompanies] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [useEmojiLogo, setUseEmojiLogo] = React.useState(false);
   const [navigationDirection, setNavigationDirection] = React.useState(null);
+
   const company = companies.find(c => c.id === id);
 
   const handleExploreLocation = () => {
     if (company && company.newlabLocation) {
       // Navigate to list view with location filter
-      history.push(`/?location=${encodeURIComponent(company.newlabLocation)}`);
+      navigate(`/?location=${encodeURIComponent(company.newlabLocation)}`);
     }
   };
 
@@ -37,7 +40,7 @@ export function CompanyDetail() {
     if (canNavigatePrev) {
       setNavigationDirection('left');
       const prevCompany = companies[currentIndex - 1];
-      history.push(`/company/${prevCompany.id}`);
+      navigate(`/company/${prevCompany.id}`);
     }
   };
 
@@ -45,7 +48,7 @@ export function CompanyDetail() {
     if (canNavigateNext) {
       setNavigationDirection('right');
       const nextCompany = companies[currentIndex + 1];
-      history.push(`/company/${nextCompany.id}`);
+      navigate(`/company/${nextCompany.id}`);
     }
   };
 
@@ -149,7 +152,7 @@ export function CompanyDetail() {
   }
 
   const handleBack = () => {
-    history.push("/");
+    navigate("/");
   };
 
   return (
@@ -363,34 +366,15 @@ export function CompanyDetail() {
               flexShrink: 0
             }}
           >
-            {useEmojiLogo ? (
-              <div
-                style={{
-                  fontSize: "40px",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: "100%",
-                  height: "100%",
-                  userSelect: "none"
-                }}
-              >
-                {getEmojiPlaceholder(company)}
-              </div>
-            ) : (
-              <img
-                src={company.logo}
-                alt={`${company.name} logo`}
+            <CompanyImage 
+                company={company}
+                imageType="logo"
                 style={{
                   width: "80%",
                   height: "80%",
                   objectFit: "contain"
                 }}
-                onError={(e) => {
-                  setUseEmojiLogo(true);
-                }}
-              />
-            )}
+            />
           </motion.div>
           
           <h2 style={{ 
@@ -422,36 +406,15 @@ export function CompanyDetail() {
             justifyContent: "center"
           }}
         >
-          {company.headerImage ? (
-            <img
-              src={company.headerImage}
-              alt={`${company.name} photos`}
+          <CompanyImage
+              company={company}
+              imageType="photo"
               style={{
                 width: "100%",
                 height: "100%",
                 objectFit: "cover"
               }}
-              onError={(e) => {
-                const placeholder = getPlaceholderImage(company.name, 1);
-                if (e.target.src !== placeholder) {
-                  e.target.src = placeholder;
-                }
-              }}
-            />
-          ) : (
-            <div style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: "100%",
-              height: "100%",
-              color: "var(--text-muted)",
-              fontSize: "24px",
-              fontWeight: "600"
-            }}>
-              photos
-            </div>
-          )}
+           />
         </motion.section>
 
         {/* Description Card */}
@@ -509,11 +472,12 @@ export function CompanyDetail() {
           style={{
             margin: "0 20px 40px",
             display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: "20px"
+            gridTemplateColumns: "65% auto",
+            gap: "20px",
+            alignItems: "stretch"
           }}
         >
-          {/* Funding Stage Card */}
+          {/* Funding Stage Card - HIDDEN
           <div style={{
             padding: "32px",
             backgroundColor: "var(--bg-card)",
@@ -523,7 +487,6 @@ export function CompanyDetail() {
             position: "relative",
             overflow: "hidden"
           }}>
-            {/* Orange accent line */}
             <div style={{
               position: "absolute",
               top: "0",
@@ -554,6 +517,7 @@ export function CompanyDetail() {
               {company.funding || "Early (Seed to A)"}
             </p>
           </div>
+          */}
 
           {/* Newlab Relationship Card */}
           <div style={{
@@ -595,6 +559,47 @@ export function CompanyDetail() {
             }}>
               {company.newlabRelationship || "Resident"}
             </p>
+          </div>
+
+          {/* QR Code Card */}
+          <div style={{
+            padding: "32px",
+            backgroundColor: "var(--bg-card)",
+            borderRadius: "24px",
+            border: "1px solid var(--border)",
+            boxShadow: "0 8px 32px var(--shadow)",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            minWidth: "160px",
+            position: "relative",
+            overflow: "hidden"
+          }}>
+            {/* Purple accent line */}
+            <div style={{
+              position: "absolute",
+              top: "0",
+              left: "0",
+              right: "0",
+              height: "4px",
+              backgroundColor: "#8B5CF6"
+            }} />
+            
+            <p style={{
+              color: "var(--text-muted)",
+              fontSize: "12px",
+              textAlign: "center",
+              margin: "0",
+              fontWeight: "600",
+              textTransform: "uppercase",
+              letterSpacing: "0.5px",
+              fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+              marginBottom: "16px"
+            }}>
+              Company website
+            </p>
+            <CompanyQRCode companyId={company.id} size={128} />
           </div>
         </motion.section>
 
@@ -654,7 +659,7 @@ export function CompanyDetail() {
         )}
 
 
-        {/* Bottom Section - QR Code and Location */}
+        {/* Bottom Section - QR Code and Location - NOW EMPTY */}
         <motion.section
           initial={{ y: 50, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -662,76 +667,13 @@ export function CompanyDetail() {
           style={{
             margin: "0 20px 160px",
             display: "grid",
-            gridTemplateColumns: "auto 1fr",
+            gridTemplateColumns: "auto",
             gap: "20px"
           }}
         >
-          {/* QR Code Card */}
-          <div style={{
-            padding: "32px",
-            backgroundColor: "var(--bg-card)",
-            borderRadius: "24px",
-            border: "1px solid var(--border)",
-            boxShadow: "0 8px 32px var(--shadow)",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            minWidth: "160px",
-            position: "relative",
-            overflow: "hidden"
-          }}>
-            {/* Purple accent line */}
-            <div style={{
-              position: "absolute",
-              top: "0",
-              left: "0",
-              right: "0",
-              height: "4px",
-              backgroundColor: "#8B5CF6"
-            }} />
-            
-            {company.qrCode ? (
-              <img
-                src={company.qrCode}
-                alt="QR Code - Connect with us"
-                style={{
-                  width: "80px",
-                  height: "80px",
-                  objectFit: "contain",
-                  marginBottom: "16px"
-                }}
-                onError={(e) => {
-                  e.target.src = "/qr.png";
-                }}
-              />
-            ) : (
-              <img
-                src="/qr.png"
-                alt="QR Code - Connect with us"
-                style={{
-                  width: "80px",
-                  height: "80px",
-                  objectFit: "contain",
-                  marginBottom: "16px"
-                }}
-              />
-            )}
-            <p style={{
-              color: "var(--text-muted)",
-              fontSize: "12px",
-              textAlign: "center",
-              margin: "0",
-              fontWeight: "600",
-              textTransform: "uppercase",
-              letterSpacing: "0.5px",
-              fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif"
-            }}>
-              Company website
-            </p>
-          </div>
+          {/* QR Code Card - MOVED */}
 
-          {/* Newlab Location Card */}
+          {/* Newlab Location Card - HIDDEN
           <div style={{
             padding: "40px",
             backgroundColor: "var(--bg-card)",
@@ -744,7 +686,6 @@ export function CompanyDetail() {
             position: "relative",
             overflow: "hidden"
           }}>
-            {/* Green accent line */}
             <div style={{
               position: "absolute",
               top: "0",
@@ -775,7 +716,6 @@ export function CompanyDetail() {
               {company.newlabLocation || "Newlab Location"}
             </h3>
             
-            {/* Add an "EXPLORE" button like in the reference image */}
             <div 
               onClick={handleExploreLocation}
               style={{
@@ -818,6 +758,7 @@ export function CompanyDetail() {
               </span>
             </div>
           </div>
+            */}
         </motion.section>
       </motion.main>
     </motion.div>

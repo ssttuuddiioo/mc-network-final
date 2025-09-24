@@ -36,6 +36,7 @@ export const migrateCsvToSupabase = async () => {
     // Step 3: Convert to Supabase format and save
     console.log('Converting data to Supabase format...');
     const supabaseCompanies = companies.map(company => ({
+      id: company.id, // <-- THIS WAS THE MISSING PIECE
       name: company.name,
       logo: company.logo || '',
       images: company.images || [],
@@ -58,10 +59,7 @@ export const migrateCsvToSupabase = async () => {
       
       const { data, error } = await supabase
         .from(COMPANIES_TABLE)
-        .upsert(batch, {
-          onConflict: 'name',
-          ignoreDuplicates: false
-        })
+        .upsert(batch, { onConflict: 'id' })
         .select();
 
       if (error) {

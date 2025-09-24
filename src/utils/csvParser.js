@@ -35,33 +35,30 @@ export const parseCSV = (csvContent) => {
     
     if (columns.length < 2) continue;
 
-    const name = columns[nameIndex] && columns[nameIndex].trim();
-    if (!name || name === 'Company Name') continue; // Skip empty or header rows
-
-    // Extract industries
-    const industries = industryIndices
-      .map(index => columns[index] && columns[index].trim())
-      .filter(industry => industry && industry !== 'Industry' && industry !== 'Modifiers')
-      .slice(0, 3); // Take max 3 industries
-
-    // Create company object
+    // Map columns to company object properties
     const company = {
-      id: generateCompanyId(name),
-      name: name,
-      logo: (columns[logoIndex] && columns[logoIndex].trim()) || getPlaceholderLogo(name),
-      headerImage: (columns[headerImageIndex] && columns[headerImageIndex].trim()) || getPlaceholderImage(name, 1),
+      id: columns[nameIndex].toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, ''),
+      name: columns[nameIndex] && columns[nameIndex].trim(),
+      logo: columns[logoIndex] && columns[logoIndex].trim(),
+      headerImage: columns[headerImageIndex] && columns[headerImageIndex].trim(),
       qrCode: (columns[qrCodeIndex] && columns[qrCodeIndex].trim()) || '',
       tagline: (columns[taglineIndex] && columns[taglineIndex].trim()) || '',
       description: (columns[descriptionIndex] && columns[descriptionIndex].trim()) || 'No description available',
       detroitStory: (columns[detroitStoryIndex] && columns[detroitStoryIndex].trim()) || '',
       funding: (columns[fundingIndex] && columns[fundingIndex].trim()) || 'Not disclosed',
       website: (columns[websiteIndex] && columns[websiteIndex].trim()) || '#',
-      industry: industries.length > 0 ? industries : ['Technology'],
+      industry: industryIndices
+        .map(index => columns[index] && columns[index].trim())
+        .filter(industry => industry && industry !== 'Industry' && industry !== 'Modifiers')
+        .slice(0, 3), // Take max 3 industries
       images: [
-        (columns[photoIndex] && columns[photoIndex].trim()) || getPlaceholderImage(name, 1),
-        getPlaceholderImage(name, 2)
+        (columns[photoIndex] && columns[photoIndex].trim()) || getPlaceholderImage(columns[nameIndex] && columns[nameIndex].trim(), 1),
+        getPlaceholderImage(columns[nameIndex] && columns[nameIndex].trim(), 2)
       ].filter(img => img), // Remove empty images
-      tags: industries.concat(['Detroit', 'Startup']),
+      tags: industryIndices
+        .map(index => columns[index] && columns[index].trim())
+        .filter(industry => industry && industry !== 'Industry' && industry !== 'Modifiers')
+        .concat(['Detroit', 'Startup']),
       employees: getRandomEmployeeCount(),
       location: 'Detroit, MI',
       founded: getRandomFoundedYear()

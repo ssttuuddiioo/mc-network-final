@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { parseCSV } from "../utils/csvParser";
 import { getEmojiPlaceholder, isValidLogoUrl } from "../utils/emojiPlaceholders";
 import { parseBulkCompanyText, getBulkImportSample } from "../utils/bulkParser";
+import CompanyImage from './CompanyImage';
 import { 
   saveCompaniesToStorage, 
   loadCompaniesFromStorage, 
@@ -159,11 +160,11 @@ export function AdminPanel() {
       headerImage: '',
       qrCode: '',
       website: '',
-      funding: '',
+      // funding: '',
       industry: [],
       modifiers: [],
       newlabRelationship: '',
-      newlabLocation: '',
+      // newlabLocation: '',
       detroitStory: '',
       images: []
     });
@@ -279,13 +280,13 @@ export function AdminPanel() {
         (company.images && company.images[0]) || '',
         company.tagline || '',
         company.description || '',
-        company.funding || '',
+        // company.funding || '',
         (company.industry && company.industry[0]) || '',
         (company.industry && company.industry[1]) || '',
         (company.industry && company.industry[2]) || '',
         (company.modifiers && company.modifiers.join(', ')) || '',
         company.newlabRelationship || '',
-        company.newlabLocation || '',
+        // company.newlabLocation || '',
         company.website || ''
       ].map(field => `"${(field || '').replace(/"/g, '""')}"`).join(',');
     });
@@ -312,7 +313,7 @@ export function AdminPanel() {
         }
         
         await loadCompanies();
-        await checkSupabaseMigration();
+        await checkSupabaseMigration(); // Re-check status after reset
       } catch (error) {
         console.error("Error resetting to CSV:", error);
         setOperationStatus("Reset failed");
@@ -592,27 +593,14 @@ export function AdminPanel() {
                         overflow: 'hidden'
                       }}
                     >
-                      {!isValidLogoUrl(company.logo) ? (
-                        <span style={{ 
-                            fontSize: '192px',
-                          userSelect: 'none'
-                        }}>
-                          {getEmojiPlaceholder(company)}
-                        </span>
-                      ) : (
-                        <img 
-                          src={company.logo} 
-                          alt={company.name}
-                          style={{ 
-                            width: '80%', 
-                            height: '80%', 
-                            objectFit: 'contain'
-                          }}
-                          onError={(e) => {
-                            e.target.parentElement.innerHTML = `<span style="font-size: 192px; user-select: none;">${getEmojiPlaceholder(company)}</span>`;
-                          }}
+                        <CompanyImage 
+                            company={company}
+                            style={{ 
+                                width: '80%', 
+                                height: '80%', 
+                                objectFit: 'contain'
+                            }}
                         />
-                      )}
                     </div>
                     <div style={{ flex: 1 }}>
                       <h3 style={{ margin: '0 0 5px 0', fontSize: '18px', color: 'var(--text-primary)', fontWeight: '600' }}>{company.name}</h3>
@@ -1006,6 +994,7 @@ function CompanyForm({ company, onSave, onCancel, onChange }) {
           />
         </div>
 
+        {/*
         <div style={{ marginBottom: '15px' }}>
           <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', color: 'var(--text-primary)', fontSize: '14px' }}>
             Funding Stage
@@ -1030,6 +1019,7 @@ function CompanyForm({ company, onSave, onCancel, onChange }) {
             <option value="Scale (B+)">Scale (B+)</option>
           </select>
         </div>
+        */}
 
         <div style={{ marginBottom: '20px' }}>
           <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', color: 'var(--text-primary)', fontSize: '14px' }}>
@@ -1107,6 +1097,7 @@ function CompanyForm({ company, onSave, onCancel, onChange }) {
           </select>
         </div>
 
+        {/*
         <div style={{ marginBottom: '15px' }}>
           <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', color: 'var(--text-primary)', fontSize: '14px' }}>
             Newlab Location
@@ -1131,6 +1122,7 @@ function CompanyForm({ company, onSave, onCancel, onChange }) {
             <option value="Remote">Remote</option>
           </select>
         </div>
+        */}
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
           <button 

@@ -195,3 +195,4 @@ export const isValidLogoUrl = (url) => {
   return !placeholderPatterns.some(pattern => pattern.test(url));
 };
 
+

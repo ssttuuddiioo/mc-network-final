@@ -2,6 +2,35 @@ import { parseCSV } from '../utils/csvParser';
 import { loadCompaniesFromStorage, hasAdminChanges } from '../utils/dataStorage';
 import { isSupabaseConfigured } from '../config/supabase';
 import { checkMigrationStatus } from '../utils/csvMigration';
+import { getCachedData, cacheData, isOnline } from '../utils/cacheManager';
+
+const COMPANIES_CACHE_KEY = 'allCompanies';
+
+/**
+ * Main function to load companies with a cache-first strategy.
+ * It will immediately return cached data if available, and then
+ * fetch fresh data in the background to update the cache.
+ * @param {function} setData - The React state setter to update the component with data.
+ */
+export const loadCompaniesWithCache = (setData) => {
+  // 1. Try to load from cache for instant UI update
+  const cachedCompanies = getCachedData(COMPANIES_CACHE_KEY);
+  if (cachedCompanies && cachedCompanies.length > 0) {
+    setData(cachedCompanies);
+    console.log('Loaded from cache:', cachedCompanies.length, 'companies');
+    return;
+  }
+
+  // 2. If not in cache, load from Supabase or CSV
+  loadCompaniesFromCSV().then(companies => {
+    cacheData(COMPANIES_CACHE_KEY, companies);
+    setData(companies);
+    console.log('Loaded from source:', companies.length, 'companies');
+  }).catch(error => {
+    console.error('Error loading companies with cache:', error);
+    setData([]); // Set to empty array on error
+  });
+};
 
 // Function to load companies - checks Supabase first, then admin changes, then CSV
 export const loadCompaniesFromCSV = async () => {
