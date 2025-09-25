@@ -146,7 +146,7 @@ export const loadCompaniesFromStorage = async () => {
 
     // Convert Supabase format back to app format
     const companies = data.map(company => ({
-      id: company.name.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, ''),
+      id: company.id || company.name.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, ''),
       name: company.name,
       logo: company.logo,
       images: company.images || [],
